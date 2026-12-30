@@ -1,4 +1,6 @@
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api/v1";
+const BASE_URL = process.env.NEXT_PUBLIC_USE_API_PROXY
+  ? "/api/v1"
+  : (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api/v1");
 
 export class ApiError extends Error {
   constructor(
@@ -31,7 +33,8 @@ export interface RequestOptions {
 }
 
 const buildUrl = (path: string, query?: Query) => {
-  const url = new URL(BASE_URL + path);
+  // The origin is only used when BASE_URL is relative (proxy mode).
+  const url = new URL(BASE_URL + path, typeof window === "undefined" ? undefined : window.location.origin);
   if (query) {
     for (const [k, v] of Object.entries(query)) {
       if (v !== undefined && v !== null && v !== "") url.searchParams.set(k, String(v));

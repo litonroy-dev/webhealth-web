@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
     const api = process.env.API_PROXY_URL;
     return api ? [{ source: "/api/v1/:path*", destination: `${api}/api/v1/:path*` }] : [];
   },
+  // With the proxy on, the browser calls this site's own /api/v1.
+  env: { NEXT_PUBLIC_USE_API_PROXY: process.env.API_PROXY_URL ? "1" : "" },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
