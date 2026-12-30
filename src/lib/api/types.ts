@@ -193,6 +193,7 @@ export interface NotificationPreferences {
   emailEnabled: boolean;
   telegramEnabled: boolean;
   telegramChatId?: string | null;
+  telegramBotUsername?: string;
   minSeverity: "info" | "low" | "medium" | "high" | "critical";
   cooldownMinutes: number;
   events: Record<string, boolean>;

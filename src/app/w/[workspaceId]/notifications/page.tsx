@@ -35,6 +35,7 @@ function PrefsForm({ prefs, readOnly }: { prefs: NotificationPreferences; readOn
   const update = useUpdateNotificationPrefs();
   const [draft, setDraft] = useState(prefs);
   const [chat, setChat] = useState(prefs.telegramChatId ?? "");
+  const [botToken, setBotToken] = useState("");
   const [cooldown, setCooldown] = useState(String(prefs.cooldownMinutes));
   const cd = Number(cooldown);
   const cdValid = Number.isInteger(cd) && cd >= 0 && cd <= 1440;
@@ -51,6 +52,7 @@ function PrefsForm({ prefs, readOnly }: { prefs: NotificationPreferences; readOn
           emailEnabled: draft.emailEnabled,
           telegramEnabled: draft.telegramEnabled,
           telegramChatId: chat.trim() || null,
+          ...(botToken.trim() && { telegramBotToken: botToken.trim() }),
           minSeverity: draft.minSeverity,
           cooldownMinutes: cd,
           events: draft.events,
@@ -74,9 +76,24 @@ function PrefsForm({ prefs, readOnly }: { prefs: NotificationPreferences; readOn
           {draft.telegramEnabled && (
             <Field id="tg" label="Telegram chat ID" error={tgInvalid ? "Required when Telegram is enabled" : undefined}>
               <div className="flex items-center gap-1">
-                <Input id="tg" className="max-w-xs" value={chat} disabled={readOnly} onChange={(e) => setChat(e.target.value)} />
+                <Input id="tg" name="telegramChatId" autoComplete="off" data-1p-ignore data-lpignore="true" className="max-w-xs" value={chat} disabled={readOnly} onChange={(e) => setChat(e.target.value)} />
                 <TelegramHelp />
               </div>
+            </Field>
+          )}
+          {draft.telegramEnabled && (
+            <Field id="tg-bot" label="Your own bot token (optional)" hint={prefs.telegramBotUsername ? "Leave empty to keep the current bot." : "Leave empty to use our bot."}>
+              <Input id="tg-bot" name="telegramBotToken" type="password" autoComplete="new-password" data-1p-ignore data-lpignore="true" className="max-w-xs" value={botToken} disabled={readOnly} onChange={(e) => setBotToken(e.target.value)} />
+              {prefs.telegramBotUsername && (
+                <p className="text-xs">
+                  Sending through @{prefs.telegramBotUsername}.{" "}
+                  {!readOnly && (
+                    <button type="button" className="underline" disabled={update.isPending} onClick={() => update.mutate({ telegramBotToken: null })}>
+                      Use our bot instead
+                    </button>
+                  )}
+                </p>
+              )}
             </Field>
           )}
           <div className="flex flex-wrap gap-4">

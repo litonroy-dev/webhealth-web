@@ -44,6 +44,16 @@ export function TelegramHelp() {
             ))}
           </ol>
           <div className="rounded-lg border p-3">
+            <p className="font-medium">Want alerts from your own bot? (optional)</p>
+            <ol className="list-decimal pl-5 text-muted-foreground">
+              <li>Open {link("BotFather")} and send <b>/newbot</b>.</li>
+              <li>Give it a name, then a username ending in <b>bot</b>.</li>
+              <li>Copy the token BotFather sends into <b>Your own bot token</b>. Keep it secret.</li>
+              <li>Open your new bot and press <b>Start</b>.</li>
+              <li>Enter your chat ID and save.</li>
+            </ol>
+          </div>
+          <div className="rounded-lg border p-3">
             <p className="font-medium">Sending alerts to a group?</p>
             <p className="text-muted-foreground">
               Add {link(BOT)} to the group, then add {link("RawDataBot")}. Copy the <b>chat id</b> it shows, including the minus sign, and remove RawDataBot afterwards.
