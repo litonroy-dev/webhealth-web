@@ -53,7 +53,7 @@ export const useLogin = () => {
   });
 };
 export const useRegister = () =>
-  useMutation({ mutationFn: (b: { name: string; email: string; password: string }) => api.post("/auth/register", b) });
+  useMutation({ mutationFn: (b: { name: string; email: string; password: string }) => api.post<{ verificationEmailSent?: boolean }>("/auth/register", b) });
 export const useLogout = () => {
   const qc = useQueryClient();
   return useMutation({

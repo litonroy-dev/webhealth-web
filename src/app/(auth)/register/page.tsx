@@ -23,6 +23,7 @@ type Values = z.infer<typeof schema>;
 export default function RegisterPage() {
   const [done, setDone] = useState<string | null>(null);
   const reg = useRegister();
+  const mailSent = reg.data?.verificationEmailSent !== false;
   const {
     register,
     handleSubmit,
@@ -34,9 +35,11 @@ export default function RegisterPage() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Check your email</CardTitle>
+          <CardTitle>{mailSent ? "Check your email" : "Account created"}</CardTitle>
           <CardDescription>
-            We sent a verification link to {done}. Verify your email, then log in.
+            {mailSent
+              ? `We sent a verification link to ${done}. Verify your email, then log in.`
+              : `Your account for ${done} is ready. You can log in now.`}
           </CardDescription>
         </CardHeader>
         <CardContent>
