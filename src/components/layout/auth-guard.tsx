@@ -19,7 +19,8 @@ export function RequireAuth({ children, render }: { children?: ReactNode; render
   const unauthenticated = error instanceof ApiError && error.status === 401;
 
   useEffect(() => {
-    if (unauthenticated) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+    // Keep the query string: invitation links carry their token there.
+    if (unauthenticated) router.replace(`/login?next=${encodeURIComponent(pathname + window.location.search)}`);
   }, [unauthenticated, router, pathname]);
 
   if (isPending || unauthenticated) return <div className="p-6"><PageSkeleton /></div>;

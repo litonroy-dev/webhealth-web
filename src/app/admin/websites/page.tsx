@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { AdminTablePage, badgeCell, dateCell, textCell } from "@/components/admin/admin-table-page";
+import { VerifyButton } from "@/components/admin/verify-button";
 
 export default function AdminWebsitesPage() {
   return (
@@ -15,6 +16,7 @@ export default function AdminWebsitesPage() {
         ["Verification", badgeCell("verificationStatus")],
         ["Monitoring", (r) => (r.monitoringEnabled ? "On" : "Off")],
         ["Added", dateCell("createdAt")],
+        ["Actions", (r) => <VerifyButton id={r._id} domain={r.normalizedDomain} verified={r.verificationStatus === "verified"} />],
       ]}
       keyOf={(r: any) => r._id}
     />

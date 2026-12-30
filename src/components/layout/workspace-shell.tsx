@@ -11,6 +11,7 @@ import {
   Building03Icon,
   DashboardSquare01Icon,
   File01Icon,
+  FileSearchIcon,
   Globe02Icon,
   Notification01Icon,
   Rocket01Icon,
@@ -122,11 +123,14 @@ function Inner({ user, workspaceId, children }: { user: User; workspaceId: strin
         ],
       },
     ];
+    if (workspace?.role === "owner" || workspace?.role === "admin") {
+      g[2].items.splice(3, 0, { href: `${base}/audit-logs`, label: "Audit logs", icon: FileSearchIcon });
+    }
     if (user.systemRole === "super_admin") {
       g.push({ label: "Platform", items: [{ href: "/admin", label: "Admin panel", icon: ServerStack01Icon }] });
     }
     return g;
-  }, [workspaceId, user.systemRole]);
+  }, [workspaceId, user.systemRole, workspace?.role]);
 
   if (isPending) return <div className="p-6"><PageSkeleton /></div>;
   if (error || !workspace || !ctx) {

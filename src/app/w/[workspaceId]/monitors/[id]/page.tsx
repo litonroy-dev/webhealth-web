@@ -3,6 +3,7 @@
 import { use, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -20,6 +21,7 @@ import {
   useMonitorHistory,
   useRunCheck,
   useUpdateMonitor,
+  useUpdateWebsite,
   useWebsite,
   useWorkspaceId,
 } from "@/lib/api/hooks";
@@ -36,6 +38,7 @@ export default function MonitorDetailPage({ params }: PageProps<"/w/[workspaceId
   const history = useMonitorHistory(id, page, 25);
   const chartData = useMonitorHistory(id, 1, 60);
   const update = useUpdateMonitor(id);
+  const updateSite = useUpdateWebsite(monitor?.websiteId ?? "");
   const run = useRunCheck();
   const del = useDeleteMonitor();
   const [editing, setEditing] = useState(false);
@@ -44,6 +47,8 @@ export default function MonitorDetailPage({ params }: PageProps<"/w/[workspaceId
   if (isPending) return <PageSkeleton />;
   if (error || !monitor) return <ErrorState error={error} onRetry={() => refetch()} />;
 
+  // The worker skips every check while monitoring is off for the website.
+  const monitoringOff = website.data?.monitoringEnabled === false;
   const checks = chartData.data?.items ?? [];
   const upCount = checks.filter((c) => c.status === "up").length;
   const times = checks.filter((c) => c.responseTime !== undefined && c.status === "up").map((c) => c.responseTime!);
@@ -59,7 +64,7 @@ export default function MonitorDetailPage({ params }: PageProps<"/w/[workspaceId
             {monitor.enabled ? <StatusBadge status={monitor.status} /> : <StatusBadge status="skipped" label="Paused" />}
             {can("member") && (
               <>
-                <Button variant="outline" disabled={!monitor.enabled || run.isPending} onClick={() => run.mutate(id)}>Check now</Button>
+                <Button variant="outline" disabled={!monitor.enabled || monitoringOff || run.isPending} onClick={() => run.mutate(id)}>Check now</Button>
                 <Button variant="outline" disabled={update.isPending} onClick={() => update.mutate({ enabled: !monitor.enabled })}>
                   {monitor.enabled ? "Pause" : "Resume"}
                 </Button>
@@ -70,6 +75,19 @@ export default function MonitorDetailPage({ params }: PageProps<"/w/[workspaceId
           </>
         }
       />
+
+      {monitoringOff && (
+        <Alert variant="destructive">
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+            <span>Monitoring is off for this website, so no checks are running.</span>
+            {can("member") && (
+              <Button size="sm" variant="outline" disabled={updateSite.isPending} onClick={() => updateSite.mutate({ monitoringEnabled: true })}>
+                Enable monitoring
+              </Button>
+            )}
+          </AlertDescription>
+        </Alert>
+      )}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[

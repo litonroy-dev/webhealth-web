@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
+import { CopyField } from "@/components/common/copy-field";
 import { Field } from "@/components/common/field";
 import { PageHeader } from "@/components/common/page-header";
 import { EmptyState, QueryBoundary } from "@/components/common/states";
@@ -32,7 +33,11 @@ const schema = z.object({
   role: z.enum(["admin", "member", "viewer"]),
 });
 
+/** Mirrors the server rule: only the owner can grant a role as high as their own. */
+const grantable = (myRole: Role) => ASSIGNABLE.filter((o) => myRole === "owner" || ROLE_RANK[o.value as Role] < ROLE_RANK[myRole]);
+
 function InviteDialog({ onClose }: { onClose: () => void }) {
+  const { role: myRole } = useWorkspaceCtx();
   const invite = useInviteMember();
   const {
     register,
@@ -40,13 +45,34 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
     handleSubmit,
     formState: { errors },
   } = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { role: "member" } });
+  const link = invite.data?.inviteLink;
+
+  if (link) {
+    return (
+      <Dialog open onOpenChange={(o) => !o && onClose()}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Share the invitation link</DialogTitle>
+            <DialogDescription>
+              No email was sent. Send this link to {invite.variables?.email}; they must sign in with that address. It is valid for 7 days and shown only once.
+            </DialogDescription>
+          </DialogHeader>
+          <CopyField label="Invitation link" value={link} />
+          <DialogFooter>
+            <Button type="button" onClick={onClose}>Done</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent>
-        <form noValidate className="flex flex-col gap-4" onSubmit={handleSubmit((v) => invite.mutate(v, { onSuccess: onClose }))}>
+        <form noValidate className="flex flex-col gap-4" onSubmit={handleSubmit((v) => invite.mutate(v, { onSuccess: (d) => d.emailSent && onClose() }))}>
           <DialogHeader>
             <DialogTitle>Invite a teammate</DialogTitle>
-            <DialogDescription>They get an email with a link that is valid for 7 days.</DialogDescription>
+            <DialogDescription>They join through a link that is valid for 7 days.</DialogDescription>
           </DialogHeader>
           <Field id="inv-email" label="Email" error={errors.email?.message}>
             <Input id="inv-email" type="email" autoFocus aria-invalid={!!errors.email} {...register("email")} />
@@ -55,7 +81,7 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
             <Controller
               control={control}
               name="role"
-              render={({ field }) => <OptionSelect label="Role" className="w-full" value={field.value} onChange={field.onChange} options={ASSIGNABLE} />}
+              render={({ field }) => <OptionSelect label="Role" className="w-full" value={field.value} onChange={field.onChange} options={grantable(myRole)} />}
             />
           </Field>
           <DialogFooter>
@@ -120,7 +146,7 @@ export default function TeamPage() {
                         className="w-32"
                         value={m.role}
                         onChange={(role) => role !== m.role && changeRole.mutate({ id: m._id, role })}
-                        options={ASSIGNABLE.filter((o) => myRole === "owner" || ROLE_RANK[o.value as Role] < ROLE_RANK[myRole]).map((o) => ({ value: o.value, label: titleCase(o.value) }))}
+                        options={grantable(myRole).map((o) => ({ value: o.value, label: titleCase(o.value) }))}
                       />
                     ) : (
                       titleCase(m.role)

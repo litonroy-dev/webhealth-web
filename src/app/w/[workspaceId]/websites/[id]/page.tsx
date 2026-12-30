@@ -20,6 +20,7 @@ import { PageHeader } from "@/components/common/page-header";
 import { ErrorState, PageSkeleton } from "@/components/common/states";
 import { StatusBadge } from "@/components/common/status-badge";
 import { useWorkspaceCtx } from "@/components/layout/workspace-context";
+import { IntegrityCard } from "@/components/websites/integrity-card";
 import {
   useDeleteWebsite,
   useMonitors,
@@ -31,17 +32,12 @@ import {
 import type { VerificationMethod, Website } from "@/lib/api/types";
 import { fmtAgo, fmtDate } from "@/lib/format";
 
-const int = (min: number, max: number) =>
-  z.coerce.number({ message: "Enter a number" }).int("Whole numbers only").min(min, `Min ${min}`).max(max, `Max ${max}`);
 const editSchema = z.object({
   name: z.string().trim().min(1, "Required").max(100),
   url: z.string().trim().url("Enter a full URL").max(2048),
   group: z.string().trim().max(50),
-  intervalMinutes: int(1, 1440),
-  timeoutSeconds: int(1, 60),
-  retries: int(0, 5),
 });
-type EditValues = z.input<typeof editSchema>;
+type EditValues = z.infer<typeof editSchema>;
 
 function EditDialog({ site, open, onOpenChange }: { site: Website; open: boolean; onOpenChange: (o: boolean) => void }) {
   const update = useUpdateWebsite(site._id);
@@ -49,15 +45,12 @@ function EditDialog({ site, open, onOpenChange }: { site: Website; open: boolean
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<EditValues, unknown, z.output<typeof editSchema>>({
+  } = useForm<EditValues>({
     resolver: zodResolver(editSchema),
     defaultValues: {
       name: site.name,
       url: site.url,
       group: site.group ?? "",
-      intervalMinutes: site.monitoringSettings?.intervalMinutes ?? 5,
-      timeoutSeconds: site.monitoringSettings?.timeoutSeconds ?? 10,
-      retries: site.monitoringSettings?.retries ?? 2,
     },
   });
   return (
@@ -72,7 +65,6 @@ function EditDialog({ site, open, onOpenChange }: { site: Website; open: boolean
                 name: v.name,
                 url: v.url,
                 group: v.group || null,
-                monitoringSettings: { intervalMinutes: v.intervalMinutes, timeoutSeconds: v.timeoutSeconds, retries: v.retries },
               },
               { onSuccess: () => onOpenChange(false) },
             ),
@@ -91,17 +83,6 @@ function EditDialog({ site, open, onOpenChange }: { site: Website; open: boolean
           <Field id="e-group" label="Group" error={errors.group?.message}>
             <Input id="e-group" {...register("group")} />
           </Field>
-          <div className="grid grid-cols-3 gap-3">
-            <Field id="e-int" label="Interval (min)" error={errors.intervalMinutes?.message}>
-              <Input id="e-int" type="number" {...register("intervalMinutes")} />
-            </Field>
-            <Field id="e-to" label="Timeout (s)" error={errors.timeoutSeconds?.message}>
-              <Input id="e-to" type="number" {...register("timeoutSeconds")} />
-            </Field>
-            <Field id="e-re" label="Retries" error={errors.retries?.message}>
-              <Input id="e-re" type="number" {...register("retries")} />
-            </Field>
-          </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
             <Button type="submit" disabled={update.isPending}>{update.isPending ? "Saving…" : "Save changes"}</Button>
@@ -201,12 +182,14 @@ export default function WebsiteDetailPage({ params }: PageProps<"/w/[workspaceId
 
       {!verified && <VerificationCard site={site} canEdit={can("member")} />}
 
+      {verified && <IntegrityCard site={site} />}
+
       <Card>
         <CardHeader>
           <CardTitle>Monitoring</CardTitle>
           <CardDescription>
             {verified
-              ? `Checks every ${site.monitoringSettings?.intervalMinutes ?? 5} min, ${site.monitoringSettings?.retries ?? 2} retries, ${site.monitoringSettings?.timeoutSeconds ?? 10}s timeout.`
+              ? "Each monitor below sets its own interval, retries and timeout. Checks run only while monitoring is enabled."
               : "Verify ownership to enable monitoring."}
           </CardDescription>
         </CardHeader>

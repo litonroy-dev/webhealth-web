@@ -116,10 +116,12 @@ export const useMembers = () => {
 };
 export const useInviteMember = () => {
   const wid = useWorkspaceId();
-  return useAction((b: { email: string; role: string }) => api.post(`/workspaces/${wid}/members/invite`, b), {
-    invalidate: [["members", wid]],
-    success: "Invitation sent",
-  });
+  return useAction(
+    async (b: { email: string; role: string }) => {
+      return api.post<{ member: T.Member; emailSent: boolean; inviteLink?: string }>(`/workspaces/${wid}/members/invite`, b);
+    },
+    { invalidate: [["members", wid]], success: (d) => (d.emailSent ? "Invitation sent" : "Invitation created") },
+  );
 };
 export const useChangeMemberRole = () => {
   const wid = useWorkspaceId();
@@ -438,5 +440,47 @@ export const useRunReport = () => {
   return useMutation({
     mutationFn: (v: { kind: "uptime" | "seo" | "performance" | "security" | "incidents"; websiteId: string; from?: string; to?: string }) =>
       api.post<Record<string, unknown>>(`/reports/${v.kind}`, { websiteId: v.websiteId, from: v.from || undefined, to: v.to || undefined }, { workspaceId: wid }),
+  });
+};
+
+/* ----------------------------- audit logs ----------------------------- */
+
+export const useWorkspaceAuditLogs = (page: number, enabled = true) => {
+  const wid = useWorkspaceId();
+  return useQuery({
+    queryKey: ["audit-logs", wid, page],
+    queryFn: () => api.get<T.Paginated<T.WorkspaceAuditLog>>("/audit-logs", { workspaceId: wid, query: { page, limit: 20 } }),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+};
+
+/* ---------------------------- hack detection -------------------------- */
+
+export const useIntegrity = (websiteId: string) => {
+  const wid = useWorkspaceId();
+  return useQuery({
+    queryKey: ["integrity", wid, websiteId],
+    queryFn: async () => (await api.get<{ integrity: T.Integrity | null }>(`/integrity/${websiteId}`, { workspaceId: wid })).integrity,
+    refetchInterval: 30_000,
+  });
+};
+export const useCheckIntegrity = (websiteId: string) => {
+  const wid = useWorkspaceId();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post(`/integrity/${websiteId}/check`, {}, { workspaceId: wid }),
+    onSuccess: () => {
+      toast.success("Check queued");
+      // the worker needs a moment; refresh shortly after
+      setTimeout(() => qc.invalidateQueries({ queryKey: ["integrity", wid, websiteId] }), 5000);
+    },
+  });
+};
+export const useAcceptIntegrity = (websiteId: string) => {
+  const wid = useWorkspaceId();
+  return useAction(() => api.post(`/integrity/${websiteId}/accept`, {}, { workspaceId: wid }), {
+    invalidate: [["integrity", wid, websiteId]],
+    success: "Changes accepted",
   });
 };

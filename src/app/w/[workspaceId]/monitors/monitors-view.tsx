@@ -31,6 +31,8 @@ export function MonitorsView() {
   });
   const sites = useAllWebsites();
   const siteName = (id: string) => sites.data?.find((s) => s._id === id)?.name ?? "—";
+  // The worker skips every check while monitoring is off for the website.
+  const monitoringOff = (id: string) => sites.data?.find((s) => s._id === id)?.monitoringEnabled === false;
   const runCheck = useRunCheck();
   const noVerified = sites.data && !sites.data.some((s) => s.verificationStatus === "verified");
 
@@ -95,7 +97,13 @@ export function MonitorsView() {
                   </TableCell>
                   <TableCell>{siteName(m.websiteId)}</TableCell>
                   <TableCell>
-                    {m.enabled ? <StatusBadge status={m.status} /> : <StatusBadge status="skipped" label="Paused" />}
+                    {!m.enabled ? (
+                      <StatusBadge status="skipped" label="Paused" />
+                    ) : monitoringOff(m.websiteId) ? (
+                      <Link href={`/w/${wid}/monitors/${m._id}`}><StatusBadge status="pending" label="Monitoring off" /></Link>
+                    ) : (
+                      <StatusBadge status={m.status} />
+                    )}
                   </TableCell>
                   <TableCell>{m.intervalMinutes} min</TableCell>
                   <TableCell className="text-muted-foreground">{fmtAgo(m.lastCheckedAt)}</TableCell>
@@ -104,7 +112,7 @@ export function MonitorsView() {
                       <Button
                         variant="outline"
                         size="sm"
-                        disabled={!m.enabled || runCheck.isPending}
+                        disabled={!m.enabled || monitoringOff(m.websiteId) || runCheck.isPending}
                         onClick={() => runCheck.mutate(m._id)}
                       >
                         Check now

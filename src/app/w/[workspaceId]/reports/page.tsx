@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -9,10 +10,10 @@ import { Field } from "@/components/common/field";
 import { PageHeader } from "@/components/common/page-header";
 import { EmptyState, ErrorState } from "@/components/common/states";
 import { OptionSelect, WebsiteSelect } from "@/components/common/website-select";
-import { useRunReport } from "@/lib/api/hooks";
-import { fmtDate, titleCase } from "@/lib/format";
+import { useAllWebsites, useRunReport } from "@/lib/api/hooks";
+import { fmtDay } from "@/lib/format";
+import { exportExcel, exportPdf, reportTable, type ReportData, type ReportKind as Kind } from "@/lib/report-export";
 
-type Kind = "uptime" | "seo" | "performance" | "security" | "incidents";
 const KINDS: { value: Kind; label: string }[] = [
   { value: "uptime", label: "Uptime" },
   { value: "seo", label: "SEO audits" },
@@ -21,9 +22,7 @@ const KINDS: { value: Kind; label: string }[] = [
   { value: "incidents", label: "Incidents" },
 ];
 
-type Row = Record<string, unknown>;
-
-function ReportResult({ kind, data }: { kind: Kind; data: Row }) {
+function ReportResult({ kind, data }: { kind: Kind; data: ReportData }) {
   if (kind === "uptime") {
     const pct = data.uptimePercent as number | null;
     return (
@@ -34,21 +33,15 @@ function ReportResult({ kind, data }: { kind: Kind; data: Row }) {
       </div>
     );
   }
-  const items = (data.items as Row[]) ?? [];
-  if (!items.length) return <EmptyState title="No records in this range" />;
-  const cols: [string, (r: Row) => string][] =
-    kind === "incidents"
-      ? [["Title", (r) => String(r.title)], ["Status", (r) => titleCase(String(r.status))], ["Started", (r) => fmtDate(r.startedAt as string)], ["Resolved", (r) => fmtDate(r.resolvedAt as string)]]
-      : kind === "performance"
-        ? [["Date", (r) => fmtDate(r.createdAt as string)], ["Device", (r) => titleCase(String(r.strategy))], ["Status", (r) => titleCase(String(r.status))], ["Performance", (r) => String((r.scores as Row | undefined)?.performance ?? "—")]]
-        : [["Date", (r) => fmtDate(r.createdAt as string)], ["Status", (r) => titleCase(String(r.status))], ["Score", (r) => String(r.score ?? "—")]];
+  const { headers, rows } = reportTable(kind, data);
+  if (!rows.length) return <EmptyState title="No records in this range" />;
   return (
     <Card className="py-0">
       <Table>
-        <TableHeader><TableRow>{cols.map(([h]) => <TableHead key={h}>{h}</TableHead>)}</TableRow></TableHeader>
+        <TableHeader><TableRow>{headers.map((h) => <TableHead key={h}>{h}</TableHead>)}</TableRow></TableHeader>
         <TableBody>
-          {items.map((r, i) => (
-            <TableRow key={String(r._id ?? i)}>{cols.map(([h, f]) => <TableCell key={h}>{f(r)}</TableCell>)}</TableRow>
+          {rows.map((row, i) => (
+            <TableRow key={i}>{row.map((value, j) => <TableCell key={headers[j]}>{value}</TableCell>)}</TableRow>
           ))}
         </TableBody>
       </Table>
@@ -65,13 +58,36 @@ export default function ReportsPage() {
   const run = useRunReport();
   const rangeInvalid = !!from && !!to && from > to;
 
+  const sites = useAllWebsites();
+  // What was generated, which may differ from what the form shows now.
+  const shown = run.variables;
+  const shownKind = shown?.kind ?? kind;
+  const title = `${KINDS.find((k) => k.value === shownKind)?.label} report`;
+
+  const exportAs = async (write: typeof exportPdf) => {
+    if (!run.data || !shown) return;
+    const site = sites.data?.find((s) => s._id === shown.websiteId);
+    const range = shown.from || shown.to
+      ? `${shown.from ? fmtDay(shown.from) : "Start"} to ${shown.to ? fmtDay(shown.to) : "today"}`
+      : "All time";
+    try {
+      await write(reportTable(shown.kind, run.data), {
+        title,
+        subtitle: [site?.normalizedDomain, range].filter(Boolean).join(" | "),
+        filename: `${shown.kind}-report`,
+      });
+    } catch {
+      toast.error("Could not create the file. Please try again.");
+    }
+  };
+
   const download = () => {
     if (!run.data) return;
     const blob = new Blob([JSON.stringify(run.data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${kind}-report.json`;
+    a.download = `${shownKind}-report.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -113,10 +129,14 @@ export default function ReportsPage() {
       {run.data && (
         <section className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-heading text-lg font-semibold">{KINDS.find((k) => k.value === kind)?.label} report</h2>
-            <Button variant="outline" size="sm" onClick={download}>Download JSON</Button>
+            <h2 className="font-heading text-lg font-semibold">{title}</h2>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" size="sm" onClick={() => exportAs(exportPdf)}>Export PDF</Button>
+              <Button variant="outline" size="sm" onClick={() => exportAs(exportExcel)}>Export Excel</Button>
+              <Button variant="outline" size="sm" onClick={download}>Download JSON</Button>
+            </div>
           </div>
-          <ReportResult kind={kind} data={run.data} />
+          <ReportResult kind={shownKind} data={run.data} />
         </section>
       )}
     </>

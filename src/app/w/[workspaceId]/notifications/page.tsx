@@ -22,6 +22,7 @@ const EVENT_LABELS: Record<string, string> = {
   monitorRecovered: "Monitor recovers",
   incidentCreated: "Incident created",
   incidentResolved: "Incident resolved",
+  securityAlert: "Possible hack detected",
   sslExpiring: "SSL certificate expiring",
   domainExpiring: "Domain expiring",
   seoCompleted: "SEO audit completed",

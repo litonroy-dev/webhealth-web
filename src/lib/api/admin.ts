@@ -1,6 +1,7 @@
 "use client";
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { api } from "./client";
 import type * as T from "./types";
 
@@ -12,6 +13,17 @@ export const useAdminList = <R,>(kind: AdminList, page: number) =>
     queryFn: () => api.get<T.Paginated<R>>(`/admin/${kind}`, { query: { page, limit: 20 } }),
     placeholderData: keepPreviousData,
   });
+
+export const useSetVerification = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: string; verified: boolean }) => api.post(`/admin/websites/${v.id}/verification`, { verified: v.verified }),
+    onSuccess: (_d, v) => {
+      qc.invalidateQueries({ queryKey: ["admin", "websites"] });
+      toast.success(v.verified ? "Website verified" : "Verification removed");
+    },
+  });
+};
 
 export const useAdminDashboard = () =>
   useQuery({ queryKey: ["admin", "dashboard"], queryFn: () => api.get<T.AdminDashboard>("/admin/dashboard"), refetchInterval: 30_000 });

@@ -237,6 +237,10 @@ export interface AuditLog {
   createdAt: string;
 }
 
+export interface WorkspaceAuditLog extends Omit<AuditLog, "actorId"> {
+  actorId?: { _id: string; name: string; email: string } | null;
+}
+
 /* ---- admin ---- */
 export interface AdminDashboard {
   users: number;
@@ -254,8 +258,15 @@ export interface SystemHealth {
   mongo: "up" | "down";
   env: string;
 }
-export type Integrations = Record<"pagespeed" | "safeBrowsing" | "resend" | "telegram" | "gemini", boolean>;
+export type Integrations = Record<"pagespeed" | "safeBrowsing" | "brevo" | "telegram" | "gemini", boolean>;
 export interface PlanInfo {
   key: string;
   limits: { maxWebsites: number; maxMembers: number; maxMonitors: number };
+}
+
+export interface Integrity {
+  status: "ok" | "alert";
+  findings: { type: string; message: string }[];
+  checkedAt?: string;
+  baselineAt?: string;
 }
