@@ -5,7 +5,7 @@ import { InformationCircleIcon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
-const BOT = process.env.NEXT_PUBLIC_TELEGRAM_BOT ?? "webhealth_alerts_bot";
+const BOT = process.env.NEXT_PUBLIC_TELEGRAM_BOT ?? "sitestayup_alert_bot";
 
 const link = (username: string) => (
   <a href={`https://t.me/${username}`} target="_blank" rel="noreferrer" className="font-medium underline">
