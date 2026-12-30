@@ -11,6 +11,7 @@ import { PageHeader } from "@/components/common/page-header";
 import { Pagination } from "@/components/common/pagination";
 import { EmptyState, ErrorState, ListSkeleton, QueryBoundary } from "@/components/common/states";
 import { StatusBadge } from "@/components/common/status-badge";
+import { TelegramHelp } from "@/components/notifications/telegram-help";
 import { OptionSelect } from "@/components/common/website-select";
 import { useWorkspaceCtx } from "@/components/layout/workspace-context";
 import { useDeliveries, useNotificationPrefs, useRetryDelivery, useUpdateNotificationPrefs } from "@/lib/api/hooks";
@@ -72,7 +73,10 @@ function PrefsForm({ prefs, readOnly }: { prefs: NotificationPreferences; readOn
           </label>
           {draft.telegramEnabled && (
             <Field id="tg" label="Telegram chat ID" error={tgInvalid ? "Required when Telegram is enabled" : undefined}>
-              <Input id="tg" className="max-w-xs" value={chat} disabled={readOnly} onChange={(e) => setChat(e.target.value)} />
+              <div className="flex items-center gap-1">
+                <Input id="tg" className="max-w-xs" value={chat} disabled={readOnly} onChange={(e) => setChat(e.target.value)} />
+                <TelegramHelp />
+              </div>
             </Field>
           )}
           <div className="flex flex-wrap gap-4">
