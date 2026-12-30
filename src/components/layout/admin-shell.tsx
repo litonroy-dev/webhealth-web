@@ -40,7 +40,7 @@ function Inner({ user, children }: { user: User; children: ReactNode }) {
     <Shell
       user={user}
       groups={groups("/admin")}
-      header={<div className="flex items-center gap-2 px-2 py-1 text-sm font-semibold"><HugeiconsIcon icon={ServerStack01Icon} strokeWidth={2} className="size-4" />WebHealth Admin</div>}
+      header={<div className="flex items-center gap-2 px-2 py-1 text-sm font-semibold group-data-[collapsible=icon]:hidden"><HugeiconsIcon icon={ServerStack01Icon} strokeWidth={2} className="size-4" />Admin</div>}
     >
       {children}
     </Shell>

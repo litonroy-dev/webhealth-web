@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "WebHealth", template: "%s · WebHealth" },
+  title: { default: "SiteStayUp", template: "%s · SiteStayUp" },
   description: "Website health intelligence: uptime, SEO, performance and security monitoring.",
 };
 

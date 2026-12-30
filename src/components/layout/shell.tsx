@@ -22,6 +22,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
+import { BrandIcon } from "@/components/common/brand";
 import { UserMenu } from "./user-menu";
 import type { User } from "@/lib/api/types";
 
@@ -54,7 +55,13 @@ export function Shell({
   return (
     <SidebarProvider>
       <Sidebar collapsible="icon">
-        <SidebarHeader>{header}</SidebarHeader>
+        <SidebarHeader>
+          <Link href="/" className="flex items-center gap-2 px-2 py-1 group-data-[collapsible=icon]:px-0">
+            <BrandIcon />
+            <span className="truncate font-heading text-base font-semibold tracking-tight group-data-[collapsible=icon]:hidden">SiteStayUp</span>
+          </Link>
+          {header}
+        </SidebarHeader>
         <SidebarContent>
           {groups.map((g) => (
             <SidebarGroup key={g.label}>
@@ -87,7 +94,8 @@ export function Shell({
         <header className="flex h-12 shrink-0 items-center gap-2 border-b px-4 md:hidden">
           <SidebarTrigger />
           <Separator orientation="vertical" className="h-4" />
-          <span className="text-sm font-medium">WebHealth</span>
+          <BrandIcon className="size-6" />
+          <span className="text-sm font-medium">SiteStayUp</span>
         </header>
         <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 md:p-8">{children}</div>
       </SidebarInset>
