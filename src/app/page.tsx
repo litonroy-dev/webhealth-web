@@ -86,7 +86,15 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t p-6 text-center text-sm text-muted-foreground">{SITE_NAME} · Website health monitoring</footer>
+      <footer className="flex flex-col items-center gap-1 border-t p-6 text-center text-sm text-muted-foreground">
+        <p>© {SITE_NAME}. Reliable website health and uptime monitoring.</p>
+        <p>
+          Developed by{" "}
+          <a href="https://litonroy.vercel.app/" target="_blank" rel="noopener noreferrer" className="font-medium text-foreground underline-offset-4 hover:underline">
+            Liton Dev
+          </a>
+        </p>
+      </footer>
     </>
   );
 }
