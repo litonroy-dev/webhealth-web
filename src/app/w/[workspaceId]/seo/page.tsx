@@ -35,7 +35,7 @@ export default function SeoPage() {
 
   return (
     <>
-      <PageHeader
+      <PageHeader guide="seo"
         title="SEO audits"
         description="Crawl your site and find technical SEO issues."
         actions={can("member") && <Button onClick={() => setOpen(true)}>Run audit</Button>}

@@ -163,16 +163,16 @@ export function MonitorDialog({
           )}
 
           <div className="grid grid-cols-2 gap-3">
-            <Field id="m-int" label="Interval (min)" error={errors.intervalMinutes?.message}>
+            <Field id="m-int" label="Interval (min)" hint="How often to check." error={errors.intervalMinutes?.message}>
               <Input id="m-int" type="number" {...register("intervalMinutes")} />
             </Field>
-            <Field id="m-to" label="Timeout (s)" error={errors.timeoutSeconds?.message}>
+            <Field id="m-to" label="Timeout (s)" hint="Wait this long for a reply." error={errors.timeoutSeconds?.message}>
               <Input id="m-to" type="number" {...register("timeoutSeconds")} />
             </Field>
-            <Field id="m-re" label="Retries per check" error={errors.retries?.message}>
+            <Field id="m-re" label="Retries per check" hint="Extra tries before a check fails." error={errors.retries?.message}>
               <Input id="m-re" type="number" {...register("retries")} />
             </Field>
-            <Field id="m-ft" label="Failures before down" error={errors.failureThreshold?.message}>
+            <Field id="m-ft" label="Failures before down" hint="Failed checks in a row." error={errors.failureThreshold?.message}>
               <Input id="m-ft" type="number" {...register("failureThreshold")} />
             </Field>
           </div>

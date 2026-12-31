@@ -8,6 +8,7 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/common/password-input";
 import { Field } from "@/components/common/field";
 import { useRegister } from "@/lib/api/hooks";
 import { ApiError } from "@/lib/api/client";
@@ -77,7 +78,7 @@ export default function RegisterPage() {
             <Input id="email" type="email" autoComplete="email" aria-invalid={!!errors.email} {...register("email")} />
           </Field>
           <Field id="password" label="Password" error={errors.password?.message} hint="8–72 characters with a letter and a number.">
-            <Input id="password" type="password" autoComplete="new-password" aria-invalid={!!errors.password} {...register("password")} />
+            <PasswordInput id="password" autoComplete="new-password" aria-invalid={!!errors.password} {...register("password")} />
           </Field>
           <Button type="submit" disabled={reg.isPending}>{reg.isPending ? "Creating account…" : "Create account"}</Button>
           <p className="text-center text-sm text-muted-foreground">

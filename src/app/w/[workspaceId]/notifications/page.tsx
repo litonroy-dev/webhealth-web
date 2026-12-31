@@ -182,7 +182,7 @@ export default function NotificationsPage() {
   const prefs = useNotificationPrefs();
   return (
     <>
-      <PageHeader title="Notifications" description="Choose how and when you are alerted." />
+      <PageHeader guide="notifications" title="Notifications" description="Choose how and when you are alerted." />
       {prefs.isPending ? (
         <ListSkeleton rows={3} />
       ) : prefs.isError ? (

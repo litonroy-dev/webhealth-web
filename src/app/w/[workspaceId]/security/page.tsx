@@ -30,7 +30,7 @@ export default function SecurityPage() {
 
   return (
     <>
-      <PageHeader
+      <PageHeader guide="security"
         title="Security"
         description="Header, SSL and reputation checks."
         actions={can("member") && <Button onClick={() => setOpen(true)}>Run audit</Button>}

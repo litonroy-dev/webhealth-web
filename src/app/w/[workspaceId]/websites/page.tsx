@@ -100,7 +100,7 @@ export default function WebsitesPage() {
 
   return (
     <>
-      <PageHeader
+      <PageHeader guide="websites"
         title="Websites"
         description={`${summary.data?.total ?? "–"} of ${limit} websites used on the ${workspace.plan} plan.`}
         actions={

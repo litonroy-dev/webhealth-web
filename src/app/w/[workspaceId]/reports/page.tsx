@@ -94,7 +94,7 @@ export default function ReportsPage() {
 
   return (
     <>
-      <PageHeader title="Reports" description="Summaries for a website over a date range." />
+      <PageHeader guide="reports" title="Reports" description="Summaries for a website over a date range." />
       <Card>
         <CardHeader><CardTitle>Generate report</CardTitle></CardHeader>
         <CardContent>

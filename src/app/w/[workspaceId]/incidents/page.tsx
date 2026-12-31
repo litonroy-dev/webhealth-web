@@ -27,7 +27,7 @@ export default function IncidentsPage() {
 
   return (
     <>
-      <PageHeader title="Incidents" description="Downtime detected by your monitors." />
+      <PageHeader guide="incidents" title="Incidents" description="Downtime detected by your monitors." />
       <div className="flex flex-wrap gap-2">
         <OptionSelect
           label="Status"

@@ -30,7 +30,7 @@ export default function PerformancePage() {
 
   return (
     <>
-      <PageHeader
+      <PageHeader guide="performance"
         title="Performance"
         description="Lighthouse scores and Core Web Vitals from PageSpeed Insights."
         actions={can("member") && <Button onClick={() => setOpen(true)}>Run audit</Button>}

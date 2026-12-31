@@ -112,7 +112,7 @@ export default function TeamPage() {
 
   return (
     <>
-      <PageHeader
+      <PageHeader guide="team"
         title="Team"
         description={`${count} of ${workspace.limits.maxMembers} seats used.`}
         actions={can("admin") && <Button onClick={() => setInviting(true)} disabled={count >= workspace.limits.maxMembers}>Invite member</Button>}

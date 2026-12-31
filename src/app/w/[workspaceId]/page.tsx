@@ -38,7 +38,7 @@ export default function OverviewPage() {
 
   return (
     <>
-      <PageHeader title={workspace.name} description="Health of your websites at a glance." />
+      <PageHeader guide="overview" title={workspace.name} description="Health of your websites at a glance." />
 
       {noSites ? (
         <EmptyState

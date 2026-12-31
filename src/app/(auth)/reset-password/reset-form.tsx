@@ -7,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/common/password-input";
 import { Field } from "@/components/common/field";
 import { useResetPassword } from "@/lib/api/hooks";
 import { passwordSchema } from "@/lib/validation";
@@ -62,10 +62,10 @@ export function ResetForm() {
       <CardContent>
         <form onSubmit={handleSubmit((v) => reset.mutate({ token, newPassword: v.newPassword }))} className="flex flex-col gap-4" noValidate>
           <Field id="newPassword" label="New password" error={errors.newPassword?.message}>
-            <Input id="newPassword" type="password" autoComplete="new-password" aria-invalid={!!errors.newPassword} {...register("newPassword")} />
+            <PasswordInput id="newPassword" autoComplete="new-password" aria-invalid={!!errors.newPassword} {...register("newPassword")} />
           </Field>
           <Field id="confirm" label="Confirm password" error={errors.confirm?.message}>
-            <Input id="confirm" type="password" autoComplete="new-password" aria-invalid={!!errors.confirm} {...register("confirm")} />
+            <PasswordInput id="confirm" autoComplete="new-password" aria-invalid={!!errors.confirm} {...register("confirm")} />
           </Field>
           <Button type="submit" disabled={reset.isPending}>{reset.isPending ? "Saving…" : "Reset password"}</Button>
         </form>

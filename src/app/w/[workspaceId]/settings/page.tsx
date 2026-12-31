@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/common/password-input";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { Field } from "@/components/common/field";
 import { PageHeader } from "@/components/common/page-header";
@@ -85,13 +86,13 @@ function PasswordCard() {
           )}
         >
           <Field id="pw-cur" label="Current password" error={errors.currentPassword?.message}>
-            <Input id="pw-cur" type="password" autoComplete="current-password" {...register("currentPassword")} />
+            <PasswordInput id="pw-cur" autoComplete="current-password" {...register("currentPassword")} />
           </Field>
           <Field id="pw-new" label="New password" error={errors.newPassword?.message}>
-            <Input id="pw-new" type="password" autoComplete="new-password" {...register("newPassword")} />
+            <PasswordInput id="pw-new" autoComplete="new-password" {...register("newPassword")} />
           </Field>
           <Field id="pw-conf" label="Confirm new password" error={errors.confirm?.message}>
-            <Input id="pw-conf" type="password" autoComplete="new-password" {...register("confirm")} />
+            <PasswordInput id="pw-conf" autoComplete="new-password" {...register("confirm")} />
           </Field>
           <div><Button type="submit" disabled={change.isPending}>{change.isPending ? "Saving…" : "Change password"}</Button></div>
         </form>

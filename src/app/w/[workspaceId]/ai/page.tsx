@@ -83,7 +83,7 @@ export default function AiPage() {
 
   return (
     <>
-      <PageHeader title="AI assistant" description="Ask about your sites or generate analyses from your monitoring data." />
+      <PageHeader guide="ai" title="AI assistant" description="Ask about your sites or generate analyses from your monitoring data." />
       <Alert>
         <AlertDescription>AI output can be wrong. Confirmed facts come from your checks; causes listed here are possibilities to investigate, not diagnoses.</AlertDescription>
       </Alert>

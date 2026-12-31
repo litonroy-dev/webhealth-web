@@ -38,7 +38,7 @@ export function MonitorsView() {
 
   return (
     <>
-      <PageHeader
+      <PageHeader guide="monitors"
         title="Monitors"
         description={`Uptime checks. Your plan allows up to ${workspace.limits.maxMonitors} monitors.`}
         actions={can("member") && <Button onClick={() => setCreating(true)}>New monitor</Button>}

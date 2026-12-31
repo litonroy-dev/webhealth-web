@@ -168,7 +168,7 @@ export default function WebsiteDetailPage({ params }: PageProps<"/w/[workspaceId
 
   return (
     <>
-      <PageHeader
+      <PageHeader guide="website"
         title={site.name}
         description={site.url}
         actions={

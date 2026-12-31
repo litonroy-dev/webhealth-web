@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Guide } from "@/components/common/guide";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { StatusBadge } from "@/components/common/status-badge";
 import { useWorkspaceCtx } from "@/components/layout/workspace-context";
@@ -25,10 +26,11 @@ export function IntegrityCard({ site }: { site: Website }) {
         <CardTitle className="flex items-center gap-2">
           Hack detection
           {data && <StatusBadge status={data.status === "ok" ? "up" : "critical"} label={data.status === "ok" ? "No signs found" : "Check now"} />}
+          <span className="ml-auto"><Guide name="hackDetection" /></span>
         </CardTitle>
         <CardDescription>
-          Every 15 minutes: defacement, new scripts, redirects, nameserver and mail server changes, and Google Safe Browsing. It only sees what
-          is public, so it cannot rule out a break-in.
+          Every 15 minutes: the home page, nameserver and mail server changes, and Google Safe Browsing. Every 6 hours: up to 10 other pages and
+          cloaking. Both look for disguised scripts, hidden links and spam wording. It only sees what is public, so it cannot rule out a break-in.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">
@@ -48,7 +50,7 @@ export function IntegrityCard({ site }: { site: Website }) {
           {active && can("member") && (
             <Button variant="outline" disabled={check.isPending} onClick={() => check.mutate()}>Check page now</Button>
           )}
-          {data?.findings.some((f) => f.type !== "safe_browsing") && can("admin") && <Button onClick={() => setConfirming(true)}>These changes are mine</Button>}
+          {data?.findings.some((f) => !["safe_browsing", "cloaking"].includes(f.type)) && can("admin") && <Button onClick={() => setConfirming(true)}>These changes are mine</Button>}
         </div>
       </CardContent>
       <ConfirmDialog

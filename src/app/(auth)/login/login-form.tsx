@@ -8,6 +8,7 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/common/password-input";
 import { Field, safeNext } from "@/components/common/field";
 import { useLogin } from "@/lib/api/hooks";
 import { ApiError } from "@/lib/api/client";
@@ -48,7 +49,7 @@ export function LoginForm() {
             <Input id="email" type="email" autoComplete="email" aria-invalid={!!errors.email} {...register("email")} />
           </Field>
           <Field id="password" label="Password" error={errors.password?.message}>
-            <Input id="password" type="password" autoComplete="current-password" aria-invalid={!!errors.password} {...register("password")} />
+            <PasswordInput id="password" autoComplete="current-password" aria-invalid={!!errors.password} {...register("password")} />
           </Field>
           {errors.root && <p role="alert" className="text-sm text-destructive">{errors.root.message}</p>}
           <Button type="submit" disabled={login.isPending}>
